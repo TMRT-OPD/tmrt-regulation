@@ -146,6 +146,7 @@ textarea{resize:vertical;min-height:80px}
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 
 /* ===== 手機版 RWD（螢幕寬度 <=768px） ===== */
+.m-only{display:none}
 .mobile-topbar{display:none}
 .sidebar-overlay{display:none}
 @media (max-width:768px){
@@ -157,8 +158,8 @@ textarea{resize:vertical;min-height:80px}
   .mobile-topbar .mt-burger{background:none;border:none;font-size:22px;color:var(--tp);cursor:pointer;padding:6px;line-height:1;flex-shrink:0}
   .mobile-topbar .mt-title{font-size:14px;font-weight:500;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  #app-screen{display:block}
-  .sidebar{position:fixed;top:0;left:0;height:100vh;width:80vw;max-width:280px;z-index:250;transform:translateX(-100%);transition:transform .25s ease;box-shadow:2px 0 16px rgba(0,0,0,.15)}
+  #app-screen{display:block!important}
+  .sidebar{position:fixed;top:0;left:0;height:100vh;height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 72px);box-sizing:border-box;width:80vw;max-width:280px;z-index:250;transform:translateX(-100%);transition:transform .25s ease;box-shadow:2px 0 16px rgba(0,0,0,.15)}
   .sidebar.open{transform:translateX(0)}
   .sidebar-overlay.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:240}
   .main{width:100%;padding:14px 12px 28px}
@@ -187,6 +188,27 @@ textarea{resize:vertical;min-height:80px}
   div[style*="display:flex"][style*="min-width:200px"]{flex-direction:column;align-items:stretch!important}
   .sb{margin-bottom:8px}
 
+
+  /* 導讀頁手機版：流程圖改直式卡片、表格改卡片式 */
+  .d-only{display:none!important}
+  .m-only{display:block}
+  .m-flow-h{font-size:11px;color:var(--tt);text-align:center;margin:4px 0 8px}
+  .m-flow{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-bottom:12px}
+  .m-box{border-radius:10px;padding:9px 12px;text-align:center;border:1px solid}
+  .m-box b{display:block;font-size:14px}.m-box span{display:block;font-size:11.5px;margin-top:2px}
+  .m-arr{text-align:center;color:#b0b0ac;font-size:11px;line-height:1.7}
+  .m-box.reg{background:#e6f1fb;border-color:#b5d4f4;color:#0c447c}
+  .m-box.not{background:#FDF3E0;border-color:#F0C878;color:#8a5a12}
+  .m-box.duty{background:#EAF3DE;border-color:#C0DD97;color:#3B6D11}
+  .m-note{font-size:11px;color:var(--tt);text-align:center;margin:3px 0 0}
+  .m-stack{min-width:0!important}
+  .m-stack thead{display:none}
+  .m-stack,.m-stack tbody{display:block;width:100%}
+  .m-stack tr{display:block;border:0.5px solid var(--bt);border-radius:8px;margin-bottom:10px;overflow:hidden;background:var(--cp)!important}
+  .m-stack td{display:block;border:none!important;padding:7px 12px!important;text-align:left!important}
+  .m-stack td[data-label="項次"]{display:none}
+  .m-stack td[data-label="文件位階"]{background:var(--ci);color:var(--ti);font-size:13px}
+  .m-stack td[data-label="文件類別"]::before,.m-stack td[data-label="文件類別說明"]::before{content:attr(data-label);display:block;font-size:10.5px;color:var(--tt);margin-bottom:2px}
   .filter-row{gap:8px}
   .info-box,.warn-box{padding:9px 11px;font-size:11.5px}
 }
@@ -266,7 +288,7 @@ function toggleMobileSidebar(forceState){
       <div class="nch" id="nch-perm" onclick="gp('admin-perm',this)" style="display:none">系統權限</div>
     </div>
     <div class="lgout" onclick="doLogout()"><i class="ti ti-logout" style="font-size:15px"></i>登出</div>
-    <div style="font-size:10px;color:var(--tt);text-align:center;margin-top:10px;padding-bottom:6px">系統版本 build 84</div>
+    <div style="font-size:10px;color:var(--tt);text-align:center;margin-top:10px;padding-bottom:6px">系統版本 build 85</div>
   </nav>
   <main class="main" id="main"></main>
 </div>
@@ -781,7 +803,7 @@ function pageReadme(){return`<div class="ptitle">導讀</div><div class="psub">�
 
 <div class="card">
 <div class="card-title">(1) 勤前 / 通告 / 規章　三階段生命週期圖</div>
-<svg viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto">
+<svg class="d-only" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto">
   <!-- 上段：法規位階從屬關係 -->
   <text x="350" y="22" text-anchor="middle" font-size="12" fill="#9e9e9a" font-family="Noto Sans TC,sans-serif">法規位階　由上而下，高階規範低階</text>
   <!-- 規章 -->
@@ -823,13 +845,27 @@ function pageReadme(){return`<div class="ptitle">導讀</div><div class="psub">�
   <text x="578" y="368" text-anchor="middle" font-size="10.5" fill="#9e9e9a" font-family="Noto Sans TC,sans-serif">修訂完成 → 長期有效，列入規章管控</text>
   <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#d0d0cc" stroke-width="1.5"/></marker></defs>
 </svg>
+<div class="m-only">
+  <div class="m-flow-h">法規位階　由上而下，高階規範低階</div>
+  <div class="m-flow">
+    <div class="m-box reg"><b>規章</b><span>由總經理或授權主管核決</span></div><div class="m-arr">▼</div>
+    <div class="m-box not"><b>通告</b><span>臨時補充規章，最長 6 個月＋展延 1 次</span></div><div class="m-arr">▼</div>
+    <div class="m-box duty"><b>勤前指示</b><span>即時執行，由段辦／站務中心下達，有時效性</span></div>
+  </div>
+  <div class="m-flow-h" style="border-top:1px dashed var(--bt);padding-top:10px">實務誕生流程　由上而下，視情況逐步升級</div>
+  <div class="m-flow">
+    <div class="m-box duty"><b>勤前指示</b><span>段辦／站務中心下達</span></div><div class="m-note">未升級 → 有時效性，期滿消亡</div><div class="m-arr">▼ 視需要</div>
+    <div class="m-box not"><b>通告</b><span>二級主管以上核決</span></div><div class="m-note">未升級 → 期限到期後自動失效</div><div class="m-arr">▼ 視需要</div>
+    <div class="m-box reg"><b>規章修訂</b><span>送規則審議小組，正式修訂</span></div><div class="m-note">修訂完成 → 長期有效，列入規章管控</div>
+  </div>
+</div>
 <p style="font-size:11px;color:#9e9e9a;text-align:center;margin-top:12px">依據：公司規則管理辦法 TMRT-HRD-GEN-0-2045 第 2.2.3 條</p>
 </div>
 
 <div class="card">
 <div class="card-title">(2) ISO 系統之四階標準文件架構圖</div>
 <div style="overflow-x:auto">
-<table style="width:100%;border-collapse:collapse;font-size:12px;min-width:500px">
+<table class="m-stack" style="width:100%;border-collapse:collapse;font-size:12px;min-width:500px">
   <thead>
     <tr style="background:var(--ci)">
       <th style="padding:8px 12px;border:0.5px solid var(--bi);color:var(--ti);text-align:center;width:60px">項次</th>
@@ -840,34 +876,34 @@ function pageReadme(){return`<div class="ptitle">導讀</div><div class="psub">�
   </thead>
   <tbody>
     <tr>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">1</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第一階文件</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
+      <td data-label="項次" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">1</td>
+      <td data-label="文件位階" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第一階文件</td>
+      <td data-label="文件類別" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
         (1) 制度<br>(2) 章程、規程、政策<br>(3) 依法規或國際標準訂定之名稱
       </td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">說明公司之政策或策略、目標、管理責任及各項作業要求，並索引各項管制作業之程序文件。</td>
+      <td data-label="文件類別說明" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">說明公司之政策或策略、目標、管理責任及各項作業要求，並索引各項管制作業之程序文件。</td>
     </tr>
     <tr style="background:var(--cs)">
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">2</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第二階文件</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
+      <td data-label="項次" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">2</td>
+      <td data-label="文件位階" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第二階文件</td>
+      <td data-label="文件類別" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
         (1) 規定、準則<br>(2) 計畫<br>(3) 程序<br>(4) 辦法<br>(5) 要點、須知<br>(6) 依法規或國際標準訂定之名稱
       </td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">說明為達到作業要求，應執行之作業步驟、注意事項及介面關係，並索引各項管制作業之工作文件。</td>
+      <td data-label="文件類別說明" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">說明為達到作業要求，應執行之作業步驟、注意事項及介面關係，並索引各項管制作業之工作文件。</td>
     </tr>
     <tr>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">3</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第三階文件</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
+      <td data-label="項次" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">3</td>
+      <td data-label="文件位階" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第三階文件</td>
+      <td data-label="文件類別" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
         (1) 說明書、標準書<br>(2) 維修手冊、操作手冊、作業手冊<br>(3) 技術圖說：計畫書、計算書、報告書、技術規範與圖說<br>(4) 依法規或國際標準訂定之名稱<br>(5) 注意事項
       </td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">詳細說明執行程序文件之各項工作標準方法。</td>
+      <td data-label="文件類別說明" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">詳細說明執行程序文件之各項工作標準方法。</td>
     </tr>
     <tr style="background:var(--cs)">
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">4</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第四階文件</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts)">工作與業務表單</td>
-      <td style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
+      <td data-label="項次" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">4</td>
+      <td data-label="文件位階" style="padding:8px 12px;border:0.5px solid var(--bt);text-align:center;color:var(--ti);font-weight:600">第四階文件</td>
+      <td data-label="文件類別" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts)">工作與業務表單</td>
+      <td data-label="文件類別說明" style="padding:8px 12px;border:0.5px solid var(--bt);color:var(--ts);line-height:1.7">
         (1) 第一、二、三階文件所屬表單<br>(2) 因特定目的所制定而未涵蓋於現行規則之表單
       </td>
     </tr>
