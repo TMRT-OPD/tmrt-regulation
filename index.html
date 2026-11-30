@@ -266,7 +266,7 @@ function toggleMobileSidebar(forceState){
       <div class="nch" id="nch-perm" onclick="gp('admin-perm',this)" style="display:none">系統權限</div>
     </div>
     <div class="lgout" onclick="doLogout()"><i class="ti ti-logout" style="font-size:15px"></i>登出</div>
-    <div style="font-size:10px;color:var(--tt);text-align:center;margin-top:10px;padding-bottom:6px">系統版本 build 83</div>
+    <div style="font-size:10px;color:var(--tt);text-align:center;margin-top:10px;padding-bottom:6px">系統版本 build 84</div>
   </nav>
   <main class="main" id="main"></main>
 </div>
@@ -2286,7 +2286,7 @@ function pagePerm(){return`<div class="ptitle">後臺控管 — 系統權限管�
 </div>
 <div class="tabpane" id="tp-p">
   <div class="card" style="padding:0;overflow:hidden"><table class="perm-tbl"><thead><tr><th>功能</th><th>S 級</th><th>A 級</th><th>B 級</th></tr></thead><tbody>
-    ${[['導讀/綜合查詢/規章表單瀏覽',1,1,1],['效期內勤前瀏覽',1,1,1],['效期內通告瀏覽',1,1,1],['逾期勤前查詢',1,1,1],['逾期通告查詢',1,1,1],['查閱全文',1,1,1],['歷史版本查詢',1,1,1],['下載原始檔案',1,1,0],['新增勤前指示',1,1,0],['新增通告',1,1,0],['上傳規章/表單',1,1,0],['編輯規章/表單/勤前/通告',1,1,0],['刪除資料',1,0,0],['規章/表單修訂比對',1,1,0],['EIP公告比對',1,1,0],['資料完整性檢查',1,1,0],['批次補全文索引',1,1,0],['操作紀錄查詢',1,0,0],['系統權限管理（帳號管理）',1,0,0]].map(([n,s,a,b])=>`<tr><td>${n}</td><td>${s?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${a?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${b?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td></tr>`).join('')}
+    ${[['導讀/綜合查詢/規章表單瀏覽',1,1,1],['效期內勤前瀏覽',1,1,1],['效期內通告瀏覽',1,1,1],['逾期勤前查詢',1,1,1],['逾期通告查詢',1,1,1],['查閱全文',1,1,1],['歷史版本查詢',1,1,1],['下載原始檔案',1,1,0],['新增勤前指示',1,1,0],['新增通告',1,1,0],['上傳規章/表單',1,1,0],['編輯規章/表單/勤前/通告',1,1,0],['刪除資料',1,0,0],['規章/表單修訂比對',1,1,0],['EIP公告比對',1,1,0],['資料完整性檢查',1,1,0],['批次補全文索引',1,1,0],['操作紀錄查詢',1,0,0],['薪資查詢（職等薪點試算、代扣與實領）',1,1,1],['系統權限管理（帳號管理）',1,0,0]].map(([n,s,a,b])=>`<tr><td>${n}</td><td>${s?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${a?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${b?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td></tr>`).join('')}
   <tr style="background:#fafbfa"><td colspan="4" style="font-size:11px;color:var(--ts);padding:10px 12px">B 級僅能查閱全文與歷史版本，不開放下載、編輯、刪除（此表若有異動，皆會先與 S 級確認後再一併調整功能與此對照表）</td></tr>
   </tbody></table></div>
 </div>`;}
