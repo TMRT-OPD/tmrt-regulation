@@ -68,6 +68,14 @@ body{font-family:var(--fs);background:var(--ct);display:flex;min-height:100vh;co
 .tag-revised{background:#EAF3DE;color:#27500A;border-color:#C0DD97}
 .tag-unrevised{background:#FCEBEB;color:#791F1F;border-color:#F09595}
 .tag-extended{background:#FDF0DC;color:#8A5A00;border-color:#F0C97A}
+
+.egg-card{display:flex;gap:12px;align-items:flex-start;background:#FFF8E6;border:1px solid #F0D79A;border-radius:var(--rl);padding:12px 14px;margin:0 0 12px;animation:eggIn .35s ease}
+.egg-emo{font-size:30px;line-height:1.1}
+.egg-tx{font-size:14px;color:#5a4410;font-weight:500;line-height:1.55;word-break:break-word}
+.egg-sub{font-size:11px;color:#9a8650;margin-top:5px}
+@keyframes eggIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.egg-ops{display:flex;gap:6px;flex-wrap:wrap}
+.egg-sw{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12px}
 .badge{font-size:11px;padding:2px 7px;border-radius:var(--rm);font-weight:500;display:inline-block;white-space:nowrap}
 .lv-s{background:#EEEDFE;color:#3C3489}.lv-a{background:#e6f1fb;color:#0c447c}.lv-b{background:var(--cs);color:var(--ts)}
 .sb{display:flex;align-items:center;gap:8px;background:var(--cp);border:0.5px solid var(--bs);border-radius:var(--rm);padding:7px 12px;margin-bottom:14px}
@@ -310,9 +318,10 @@ function toggleMobileSidebar(forceState){
       <div class="nch" id="nch-backfill" onclick="gp('admin-backfill',this)" style="display:none">批次補全文索引</div>
       <div class="nch" id="nch-log" onclick="gp('admin-log',this)" style="display:none">操作紀錄</div>
       <div class="nch" id="nch-perm" onclick="gp('admin-perm',this)" style="display:none">系統權限</div>
+      <div class="nch" id="nch-egg" onclick="gp('admin-egg',this)" style="display:none">搜尋彩蛋管理</div>
     </div>
     <div class="lgout" onclick="doLogout()"><i class="ti ti-logout" style="font-size:15px"></i>登出</div>
-    <div style="font-size:10px;color:var(--tt);text-align:center;margin-top:10px;padding-bottom:6px">系統版本 build 86</div>
+    <div style="font-size:10px;color:var(--tt);text-align:center;margin-top:10px;padding-bottom:6px">系統版本 build 87</div>
   </nav>
   <main class="main" id="main"></main>
 </div>
@@ -501,11 +510,12 @@ function gp(key,el,param){
     'reg-unit':()=>pageRegUnit(param),
     'form-unit':()=>pageFormUnit(param),
     'admin-upload-duty':pageUploadDuty,'admin-upload-notice':pageUploadNotice,
-    'admin-upload-reg':pageUploadReg,'admin-upload-form':pageUploadForm,'admin-revise':pageRevise,'admin-eip':pageEipCompare,'admin-integrity':pageDataIntegrity,'admin-backfill':pageBackfillText,'admin-perm':pagePerm,'admin-log':pageActivityLog
+    'admin-upload-reg':pageUploadReg,'admin-upload-form':pageUploadForm,'admin-revise':pageRevise,'admin-eip':pageEipCompare,'admin-integrity':pageDataIntegrity,'admin-backfill':pageBackfillText,'admin-perm':pagePerm,'admin-log':pageActivityLog,'admin-egg':pageEgg
   };
   r.innerHTML=(map[key]||(()=>'<div class="pholder">頁面開發中</div>'))();
   if(key==='admin-perm') initPermPage();
   if(key==='admin-log') setTimeout(()=>loadActivityLog(true), 0);
+  if(key==='admin-egg') setTimeout(loadEggAdmin, 0);
   if(key==='admin-integrity') { window._dupCheckLoaded=false; setTimeout(loadOrphanCheck, 0); }
   if(key==='admin-backfill') setTimeout(scanBackfillCandidates, 0);
   if(key==='readme') setTimeout(loadReadmeReg, 0);
@@ -959,12 +969,14 @@ function pageSearch(){return`<div class="ptitle">綜合查詢</div><div class="p
     </select>
   </div>
 </div>
+<div id="egg-slot"></div>
 <div id="sr"><div class="empty"><i class="ti ti-search" style="font-size:32px;display:block;margin:0 auto 10px;color:var(--tt)"></i>請輸入關鍵字</div></div>`;}
 
 let _searchDebounce=null;
 function doSearch(q){
   const r=document.getElementById('sr');
   if(!r)return;
+  renderEgg(q);
   if(!q.trim()){r.innerHTML='<div class="empty">請輸入關鍵字</div>';return;}
   clearTimeout(_searchDebounce);
   _searchDebounce=setTimeout(()=>runSearch(q.trim()),300);
@@ -2350,7 +2362,7 @@ function pagePerm(){return`<div class="ptitle">後臺控管 — 系統權限管�
 </div>
 <div class="tabpane" id="tp-p">
   <div class="card" style="padding:0;overflow:hidden"><table class="perm-tbl"><thead><tr><th>功能</th><th>S 級</th><th>A 級</th><th>B 級</th></tr></thead><tbody>
-    ${[['導讀/綜合查詢/規章表單瀏覽',1,1,1],['效期內勤前瀏覽',1,1,1],['效期內通告瀏覽',1,1,1],['逾期勤前查詢',1,1,1],['逾期通告查詢',1,1,1],['查閱全文',1,1,1],['歷史版本查詢',1,1,1],['下載原始檔案',1,1,0],['新增勤前指示',1,1,0],['新增通告',1,1,0],['上傳規章/表單',1,1,0],['編輯規章/表單/勤前/通告',1,1,0],['刪除資料',1,0,0],['規章/表單修訂比對',1,1,0],['EIP公告比對',1,1,0],['資料完整性檢查',1,1,0],['批次補全文索引',1,1,0],['操作紀錄查詢',1,0,0],['薪資查詢（職等薪點試算、代扣與實領）',1,1,1],['系統權限管理（帳號管理）',1,0,0]].map(([n,s,a,b])=>`<tr><td>${n}</td><td>${s?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${a?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${b?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td></tr>`).join('')}
+    ${[['導讀/綜合查詢/規章表單瀏覽',1,1,1],['效期內勤前瀏覽',1,1,1],['效期內通告瀏覽',1,1,1],['逾期勤前查詢',1,1,1],['逾期通告查詢',1,1,1],['查閱全文',1,1,1],['歷史版本查詢',1,1,1],['下載原始檔案',1,1,0],['新增勤前指示',1,1,0],['新增通告',1,1,0],['上傳規章/表單',1,1,0],['編輯規章/表單/勤前/通告',1,1,0],['刪除資料',1,0,0],['規章/表單修訂比對',1,1,0],['EIP公告比對',1,1,0],['資料完整性檢查',1,1,0],['批次補全文索引',1,1,0],['操作紀錄查詢',1,0,0],['薪資查詢（職等薪點試算、代扣與實領）',1,1,1],['搜尋彩蛋管理（綜合查詢彩蛋設定）',1,0,0],['系統權限管理（帳號管理）',1,0,0]].map(([n,s,a,b])=>`<tr><td>${n}</td><td>${s?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${a?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td><td>${b?'<i class="ti ti-check pck"></i>':'<i class="ti ti-x pcx"></i>'}</td></tr>`).join('')}
   <tr style="background:#fafbfa"><td colspan="4" style="font-size:11px;color:var(--ts);padding:10px 12px">B 級僅能查閱全文與歷史版本，不開放下載、編輯、刪除（此表若有異動，皆會先與 S 級確認後再一併調整功能與此對照表）</td></tr>
   </tbody></table></div>
 </div>`;}
@@ -2555,6 +2567,157 @@ async function saveAcc(){
 async function deleteAcc(uid,empId){
   if(!confirm(`確定要刪除員工編號 ${empId} 的帳號嗎？`))return;
   try{const {doc,deleteDoc}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");await deleteDoc(doc(window._db,'users',uid));showToast('帳號已刪除');loadUsers();}catch(e){showToast('刪除失敗：'+e.message);}
+}
+
+
+// ===== 搜尋彩蛋：綜合查詢輸入特定詞（完全相同）時顯示趣味卡片；S 級於「搜尋彩蛋管理」維護 =====
+function eggKey(s){return (s==null?'':String(s)).trim().toLowerCase().replace(/\s+/g,' ');}
+async function loadEggs(force){
+  if(window._eggs&&!force)return window._eggs;
+  try{
+    const {collection,getDocs}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    const snap=await getDocs(collection(window._db,'search_eggs'));
+    const a=[];snap.forEach(d=>a.push({id:d.id,...d.data()}));
+    window._eggs=a;
+  }catch(e){window._eggs=[];}
+  return window._eggs;
+}
+function findEgg(q){
+  const k=eggKey(q);if(!k)return null;
+  return (window._eggs||[]).find(e=>e.enabled!==false&&(e.keywords||[]).some(w=>eggKey(w)===k))||null;
+}
+function eggFoundSet(){try{return new Set(JSON.parse(localStorage.getItem('eggFound')||'[]'));}catch(e){return new Set();}}
+function eggMarkFound(id){try{const s=eggFoundSet();s.add(id);localStorage.setItem('eggFound',JSON.stringify([...s]));}catch(e){}}
+function eggCardHtml(emo,text,sub){
+  return `<div class="egg-card"><div class="egg-emo">${escapeHtml(emo||'🥚')}</div><div><div class="egg-tx">${escapeHtml(text||'').replace(/\n/g,'<br>')}</div>${sub?`<div class="egg-sub">${escapeHtml(sub)}</div>`:''}</div></div>`;
+}
+async function renderEgg(q){
+  const slot=document.getElementById('egg-slot');if(!slot)return;
+  if(!eggKey(q)){slot.innerHTML='';return;}
+  await loadEggs();
+  const cur=document.getElementById('search-kw');
+  if(cur&&eggKey(cur.value)!==eggKey(q))return;
+  const e=findEgg(q);
+  if(!e){slot.innerHTML='';return;}
+  eggMarkFound(e.id);
+  const total=(window._eggs||[]).filter(x=>x.enabled!==false).length;
+  const found=[...eggFoundSet()].filter(id=>(window._eggs||[]).some(x=>x.id===id&&x.enabled!==false)).length;
+  slot.innerHTML=eggCardHtml(e.emoji,e.text,`🥚 已發現 ${found} / ${total} 個彩蛋`);
+}
+
+// ----- 後臺：搜尋彩蛋管理（僅 S 級）-----
+const EGG_SEEDS=[
+  {keywords:['加薪'],text:'睏罔睏，莫陷眠',emoji:'💤',enabled:true},
+  {keywords:['彩蛋'],text:'彩三小，當我這漫威電影喔',emoji:'🎬',enabled:true},
+  {keywords:['上班'],text:'上班心態好，公司峇里島',emoji:'🏝️',enabled:true}
+];
+let _eggEditId='';
+function pageEgg(){
+  if(window._level!=='S')return '<div class="pholder">僅 S 級可使用此功能</div>';
+  return `<div class="ptitle">後臺控管 — 搜尋彩蛋管理</div><div class="psub">設定「綜合查詢」搜尋框輸入特定詞時顯示的趣味卡片</div>
+<div class="info-box"><i class="ti ti-info-circle"></i>比對方式：輸入內容與關鍵字「完全相同」才會觸發（不分大小寫、忽略前後空白），不影響正常搜尋結果。</div>
+<div class="card">
+  <div class="fg2" style="margin-bottom:12px">
+    <div><label class="fl2">關鍵字 *（多個請用「／」分隔）</label><input type="text" id="egg-kw" placeholder="例如：咖啡／拿鐵" oninput="eggPreview()"></div>
+    <div><label class="fl2">表情符號</label><input type="text" id="egg-emo" maxlength="8" placeholder="例如：☕" oninput="eggPreview()"></div>
+  </div>
+  <div style="margin-bottom:12px"><label class="fl2">顯示文字 *</label><textarea id="egg-tx" rows="2" placeholder="搜尋到關鍵字時要顯示的話" oninput="eggPreview()"></textarea></div>
+  <div style="margin-bottom:12px"><label class="fl2">即時預覽</label><div id="egg-pv" style="min-height:20px"></div></div>
+  <div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="saveEgg()"><i class="ti ti-check"></i> <span id="egg-save-lbl">新增</span></button><button class="btn" onclick="resetEggForm()"><i class="ti ti-refresh"></i> 清除</button></div>
+</div>
+<div id="egg-list-area" style="margin-top:14px"><div class="pholder">載入中…</div></div>`;
+}
+function eggPreview(){
+  const pv=document.getElementById('egg-pv');if(!pv)return;
+  const t=(document.getElementById('egg-tx')?.value||'').trim();
+  pv.innerHTML=t?eggCardHtml(document.getElementById('egg-emo').value.trim(),t,'🥚 已發現 N / N 個彩蛋'):'<span style="font-size:12px;color:var(--tt)">輸入顯示文字後會出現預覽</span>';
+}
+function resetEggForm(){
+  _eggEditId='';
+  ['egg-kw','egg-emo','egg-tx'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const l=document.getElementById('egg-save-lbl');if(l)l.textContent='新增';
+  eggPreview();
+}
+function eggSplitKeywords(v){return (v||'').split(/[／\/、,，\n]/).map(x=>x.trim()).filter(Boolean);}
+async function loadEggAdmin(){
+  if(window._level!=='S')return;
+  const area=document.getElementById('egg-list-area');if(!area)return;
+  await loadEggs(true);
+  eggPreview();
+  const list=(window._eggs||[]).slice().sort((a,b)=>(a.keywords||[]).join().localeCompare((b.keywords||[]).join(),'zh-Hant'));
+  if(!list.length){
+    area.innerHTML='<div class="pholder">尚未設定任何彩蛋<div style="margin-top:10px"><button class="btn" onclick="seedEggs()"><i class="ti ti-egg"></i> 匯入 3 個範例（加薪／彩蛋／上班）</button></div></div>';
+    return;
+  }
+  const rows=list.map(e=>`<tr>
+    <td class="no-cell"><strong>${escapeHtml(e.emoji||'🥚')} ${escapeHtml((e.keywords||[]).join('／'))}</strong></td>
+    <td class="ti-cell" style="${e.enabled===false?'opacity:.5':''}">${escapeHtml(e.text||'')}</td>
+    <td class="tier-cell"><label class="egg-sw"><input type="checkbox" ${e.enabled===false?'':'checked'} onchange='toggleEgg(${jsAttr(e.id)},this.checked)'> 啟用</label></td>
+    <td class="ops-cell"><div class="egg-ops"><button class="btn btn-sm" onclick='editEgg(${jsAttr(e.id)})'><i class="ti ti-edit"></i> 編輯</button><button class="btn btn-sm" style="color:#E24B4A" onclick='deleteEgg(${jsAttr(e.id)})'><i class="ti ti-trash"></i> 刪除</button></div></td>
+  </tr>`).join('');
+  area.innerHTML=`<div class="card" style="padding:0;overflow:hidden"><table class="vtbl m-card"><thead><tr><th>關鍵字</th><th>顯示文字</th><th>狀態</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+async function saveEgg(){
+  if(window._level!=='S'){showToast('僅 S 級可操作');return;}
+  const keywords=eggSplitKeywords(document.getElementById('egg-kw').value);
+  const text=document.getElementById('egg-tx').value.trim();
+  const emoji=document.getElementById('egg-emo').value.trim();
+  if(!keywords.length){showToast('請輸入關鍵字');return;}
+  if(!text){showToast('請輸入顯示文字');return;}
+  const dup=(window._eggs||[]).find(e=>e.id!==_eggEditId&&(e.keywords||[]).some(w=>keywords.some(k=>eggKey(k)===eggKey(w))));
+  if(dup){showToast('關鍵字與既有彩蛋重複：'+(dup.keywords||[]).join('／'));return;}
+  try{
+    const {collection,addDoc,doc,updateDoc,serverTimestamp}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    if(_eggEditId){
+      await updateDoc(doc(window._db,'search_eggs',_eggEditId),{keywords,text,emoji,updatedAt:serverTimestamp(),updatedByName:window._displayName||''});
+      logActivity('egg','update',_eggEditId,keywords.join('／'),text);
+      showToast('彩蛋已更新');
+    }else{
+      const ref=await addDoc(collection(window._db,'search_eggs'),{keywords,text,emoji,enabled:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByName:window._displayName||''});
+      logActivity('egg','create',ref.id,keywords.join('／'),text);
+      showToast('彩蛋已新增');
+    }
+    resetEggForm();loadEggAdmin();
+  }catch(e){showToast('儲存失敗：'+e.message);}
+}
+function editEgg(id){
+  const e=(window._eggs||[]).find(x=>x.id===id);if(!e)return;
+  _eggEditId=id;
+  document.getElementById('egg-kw').value=(e.keywords||[]).join('／');
+  document.getElementById('egg-emo').value=e.emoji||'';
+  document.getElementById('egg-tx').value=e.text||'';
+  document.getElementById('egg-save-lbl').textContent='儲存修改';
+  eggPreview();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function toggleEgg(id,on){
+  if(window._level!=='S'){showToast('僅 S 級可操作');return;}
+  try{
+    const {doc,updateDoc,serverTimestamp}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    await updateDoc(doc(window._db,'search_eggs',id),{enabled:!!on,updatedAt:serverTimestamp(),updatedByName:window._displayName||''});
+    const e=(window._eggs||[]).find(x=>x.id===id);if(e)e.enabled=!!on;
+    logActivity('egg','update',id,(e?.keywords||[]).join('／'),on?'啟用':'停用');
+    loadEggAdmin();
+  }catch(err){showToast('操作失敗：'+err.message);loadEggAdmin();}
+}
+async function deleteEgg(id){
+  if(window._level!=='S'){showToast('僅 S 級可操作');return;}
+  const e=(window._eggs||[]).find(x=>x.id===id);if(!e)return;
+  if(!confirm(`確定要刪除彩蛋「${(e.keywords||[]).join('／')}」嗎？`))return;
+  try{
+    const {doc,deleteDoc}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    await deleteDoc(doc(window._db,'search_eggs',id));
+    logActivity('egg','delete',id,(e.keywords||[]).join('／'),e.text);
+    showToast('彩蛋已刪除');loadEggAdmin();
+  }catch(err){showToast('刪除失敗：'+err.message);}
+}
+async function seedEggs(){
+  if(window._level!=='S'){showToast('僅 S 級可操作');return;}
+  try{
+    const {collection,addDoc,serverTimestamp}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    for(const e of EGG_SEEDS){const ref=await addDoc(collection(window._db,'search_eggs'),{...e,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByName:window._displayName||''});logActivity('egg','create',ref.id,e.keywords.join('／'),e.text);}
+    showToast('已匯入 3 個範例');loadEggAdmin();
+  }catch(err){showToast('匯入失敗：'+err.message);}
 }
 
 function switchTab(el,id){el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');const con=el.closest('.main,.modal-body');if(con)con.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));const t=document.getElementById(id);if(t)t.classList.add('active');}
@@ -4114,14 +4277,14 @@ async function applyAllNoticeAttach(){
 
 function pageActivityLog(){return`<div class="ptitle">後臺控管 — 操作紀錄</div><div class="psub">記錄所有新增／編輯／刪除／下架動作，由新到舊排序</div>
 <div class="card"><div class="fg2" style="margin-bottom:0">
-  <div><label class="fl2">類型篩選</label><select id="log-kind-filter" onchange="loadActivityLog(true)"><option value="">全部</option><option value="duty">勤前指示</option><option value="notice">通告</option><option value="regulation">規章</option><option value="form">表單</option></select></div>
+  <div><label class="fl2">類型篩選</label><select id="log-kind-filter" onchange="loadActivityLog(true)"><option value="">全部</option><option value="duty">勤前指示</option><option value="notice">通告</option><option value="regulation">規章</option><option value="form">表單</option><option value="egg">彩蛋</option></select></div>
   <div><label class="fl2">動作篩選</label><select id="log-action-filter" onchange="loadActivityLog(true)"><option value="">全部</option><option value="create">新增</option><option value="update">編輯／取代</option><option value="delete">刪除</option><option value="batch_create">批次上傳</option></select></div>
 </div></div>
 <div id="log-list-area" style="margin-top:14px"><div class="pholder">載入中…</div></div>
 <div style="text-align:center;margin-top:12px"><button class="btn" id="log-more-btn" style="display:none" onclick="loadActivityLog(false)"><i class="ti ti-chevron-down"></i> 載入更多</button></div>`;}
 
 const LOG_ACTION_LABEL={create:'新增',update:'編輯／取代',delete:'刪除',supersede:'下架舊版',batch_create:'批次上傳'};
-const LOG_KIND_LABEL={duty:'勤前指示',notice:'通告',regulation:'規章',form:'表單',user:'帳號'};
+const LOG_KIND_LABEL={duty:'勤前指示',notice:'通告',regulation:'規章',form:'表單',user:'帳號',egg:'彩蛋'};
 async function loadActivityLog(reset){
   const area=document.getElementById('log-list-area');
   if(!area)return;
@@ -5130,7 +5293,7 @@ onAuthStateChanged(auth,async(user)=>{
       document.getElementById('uid-disp').textContent=d.name||displayId;
       const badge=document.getElementById('lv-badge');badge.textContent=level+'級';badge.className='badge lv-'+level.toLowerCase();
       if(level==='S'||level==='A'){document.getElementById('nsec-admin').style.display='';document.getElementById('ni-admin').style.display='flex';document.getElementById('sub-admin').style.display='none';document.getElementById('nch-integrity').style.display='';document.getElementById('nch-backfill').style.display='';}
-      if(level==='S'){document.getElementById('nch-perm').style.display='';document.getElementById('nch-log').style.display='';}
+      if(level==='S'){document.getElementById('nch-perm').style.display='';document.getElementById('nch-log').style.display='';document.getElementById('nch-egg').style.display='';}
       try{
         if(level==='S'){
           // S 級排除單一登入防護，可多裝置/多分頁同時登入，僅記錄最後登入時間
